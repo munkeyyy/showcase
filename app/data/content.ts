@@ -3,7 +3,7 @@ import {asset} from '../lib/asset';
 
 export const owner={
  name:'Rohit',
- email:'hello@rohitkhatri.dev',
+ email:'r2256308@gmail.com',
  socials:[{label:'LinkedIn',href:'#'},{label:'GitHub',href:'#'},{label:'Instagram',href:'#'}]
 };
 
@@ -14,10 +14,15 @@ export const owner={
 */
 export type Project={title:string,desc:string,tag:string,stack:string,img:string,video?:string,url?:string,live?:string};
 export const projects:Project[]=[
- {title:'Marketplace OS',desc:'Full-stack operations platform.',tag:'Live product',stack:'Architecture, UI, APIs',img:asset('/assets/proj-marketplace.png')},
- {title:'Niyaraa Commerce',desc:'Shopify storefront & custom theme.',tag:'Commerce',stack:'Shopify, Liquid, UX',img:asset('/assets/proj-shopify.png')},
- {title:'WebAR Lab',desc:'Browser-based face tracking prototype.',tag:'Experiment',stack:'MindAR, A-Frame',img:asset('/assets/proj-ar.png')},
- {title:'DocuFlow',desc:'Document generation + signing workflow.',tag:'Automation',stack:'Node, APIs, Workflows',img:asset('/assets/proj-docs.png')}
+ {title:'ACP CRM',desc:'CRM & investor portal for a wealth-management firm.',tag:'Fintech',stack:'NestJS, PostgreSQL, React, DocuSign, Onfido',img:asset('/assets/proj-acp-crm.png')},
+ {title:'ACG Inventory',desc:'Lot-level inventory & warehouse operations.',tag:'Operations',stack:'NestJS, TypeORM, React, Amazon SP-API',img:asset('/assets/proj-marketplace.png')},
+ {title:'Majesca',desc:'Jewelry store synced to four marketplaces.',tag:'E-commerce',stack:'NestJS, Sequelize, Next.js, Amazon SP-API',img:asset('/assets/proj-marketplace.png')},
+ {title:'AI Voice Receptionist',desc:'Real-time voice booking for dental clinics.',tag:'AI product',stack:'NestJS, Twilio, Vapi.ai, OpenAI, Whisper',img:asset('/assets/proj-ar.png')},
+ {title:'Tally Mobile App',desc:'Role-based mobile access to Tally accounts.',tag:'Mobile, pre-launch',stack:'React Native, TypeScript, Firebase',img:asset('/assets/proj-docs.png')},
+ {title:'EBK Finance',desc:'Jewelry loan app with EMI payments.',tag:'Mobile',stack:'React Native, Expo, Razorpay, Odoo',img:asset('/assets/proj-ar.png')},
+ {title:'Kodiak Leather',desc:'Redesigned product pages for a leather goods brand.',tag:'Commerce',stack:'Shopify Liquid, OS 2.0, JavaScript',img:asset('/assets/proj-kodiak.png'),live:'kodiakleather.com',url:'https://kodiakleather.com'},
+ {title:'BombTech Golf',desc:'Custom sections for a D2C golf club store.',tag:'Commerce',stack:'Shopify Liquid, OS 2.0, JavaScript',img:asset('/assets/proj-bombtech.png'),live:'bombtechgolf.com',url:'https://bombtechgolf.com'},
+ {title:'Dialable',desc:'Service discovery with search and filters.',tag:'Web app',stack:'Next.js, Tailwind, Ant Design',img:asset('/assets/proj-dialable.png'),live:'dialable-revamp.vercel.app',url:'https://dialable-revamp.vercel.app'}
 ];
 
 export const steps:[string,string][]=[

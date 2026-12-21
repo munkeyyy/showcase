@@ -127,6 +127,9 @@ html.lenis {
 }
 
 .signature {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     border: 0;
     background: transparent;
     font-family: var(--hand);
@@ -135,6 +138,15 @@ html.lenis {
     transform: rotate(-6deg);
     cursor: pointer;
     color: #3b3b34
+}
+
+.signature-face {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2.5px solid var(--ink);
+    background: var(--paper);
+    transform: rotate(6deg)
 }
 
 /* ---------- nav pills (Nav.tsx). Icon motion is GSAP; colours, layout and the Back pop-in are CSS ---------- */

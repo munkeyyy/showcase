@@ -6,7 +6,7 @@ const hand=Covered_By_Your_Grace({subsets:['latin'],weight:'400',variable:'--fon
 const sans=Outfit({subsets:['latin'],variable:'--font-sans'});
 const ui=DM_Sans({subsets:['latin'],variable:'--font-ui'});
 
-export const metadata={title:'Rohit Khatri — Developer',description:'Full-stack developer portfolio'};
+export const metadata={title:'Rohit Khatri',description:'Full-stack developer'};
 export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en" className={`${hand.variable} ${sans.variable} ${ui.variable}`}><body>
  {/* without JS the preloader would never lift */}
  <noscript><style>{'.preloader{display:none}.canvas .obj,.canvas .header,.canvas .homecopy{opacity:1;translate:none}'}</style></noscript>

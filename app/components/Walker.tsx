@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useRef} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import gsap from 'gsap';
 import {rng,sketchCircle} from '../lib/sketch';
 import {createDeskWorld,prepareDeskMasks} from '../lib/deskPhysics';
@@ -11,6 +11,7 @@ const STRIDE_S=.76; // one 8-frame walk cycle at SPEED; other speeds scale it so
 const KEY_SPEED=320,JUMP_V=760,GRAVITY=2600; // px/s, px/s, px/s² → about a 110px hop, ~0.6s in the air
 const STEP=2,SCAN=3,SNAP=12,PUSH_MAX=40; // px: walk sub-step, landing scan step, how far he follows a surface up/down, max push-out per frame
 const SPREAD=.35,BODY=[.25,.55,.85]; // foot samples at centre ± 35% of half-width; side checks at these fractions of his height
+const IDLE_HINT_MS=3000; // steered him, then left him alone this long → the hint comes back
 const FEET_PAD=5.5/104; // the feet sit this far above the bottom of the svg box
 
 /*
@@ -66,6 +67,23 @@ export default function Walker({say,rest=false,arrows=true}:{say:string,rest?:bo
  const el=useRef<HTMLDivElement>(null);
  const controlled=useRef(false),returning=useRef<ReturnType<typeof setTimeout>>();
  const arrowsRef=useRef(arrows);arrowsRef.current=arrows;
+ const [idle,setIdle]=useState(false);
+
+ // idle = standing still: not pacing / walking home / being steered. After the visitor has steered him, only once he has
+ // been left alone for a few seconds. While idle his thought bubble says how to play.
+ useEffect(()=>{
+  const w=el.current!;let t:ReturnType<typeof setTimeout>;
+  const check=()=>{
+   clearTimeout(t);
+   const c=w.classList,steered=c.contains('is-control');
+   if(!steered)setIdle(!c.contains('is-walking')&&!c.contains('is-returning'));
+   else if(c.contains('is-moving')||c.contains('is-air'))setIdle(false);
+   else t=setTimeout(()=>setIdle(true),IDLE_HINT_MS);
+  };
+  check();
+  const mo=new MutationObserver(check);mo.observe(w,{attributes:true,attributeFilter:['class']});
+  return ()=>{mo.disconnect();clearTimeout(t)};
+ },[]);
 
  // pace from the corner to the far wall and back; the wall is measured, the duration derived from SPEED
  useEffect(()=>{
@@ -197,11 +215,11 @@ export default function Walker({say,rest=false,arrows=true}:{say:string,rest?:bo
  },[]);
 
  return <div ref={el} className="walker" aria-hidden="true">
-  {say&&<div className="walker-bubble" key={say}>
-   <svg viewBox="0 0 92 46"><circle cx="6" cy="40" r="2.2"/><circle cx="14" cy="32" r="3.4"/><path d={sketchCircle(56,20,17,say.length*7+3,.05)} transform="translate(-60 0) scale(2.07 1)" vectorEffect="non-scaling-stroke"/></svg>
-   <span>{say}</span>
-  </div>}
-  <span className="walker-hint">use wasd</span>
+  {(say||idle)&&(()=>{const text=say||'use wasd';
+   return <div className={`walker-bubble${say?'':' walker-bubble--hint'}`} key={text}>
+    <svg viewBox="0 0 92 46"><circle cx="6" cy="40" r="2.2"/><circle cx="14" cy="32" r="3.4"/><path d={sketchCircle(56,20,17,text.length*7+3,.05)} transform="translate(-60 0) scale(2.07 1)" vectorEffect="non-scaling-stroke"/></svg>
+    <span>{text}</span>
+   </div>})()}
   <div className="walker-face">
    <svg viewBox="0 0 60 104">
     {frames.map((d,i)=><path key={i} className="walker-frame" d={d} style={{'--i':i} as React.CSSProperties}/>)}

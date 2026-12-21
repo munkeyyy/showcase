@@ -557,31 +557,15 @@ html.lenis {
     transform: scaleX(-1)
 }
 
-/* hover the figure (before ever steering him) to learn he's playable */
-.walker-hint {
-    position: absolute;
-    left: calc(100% + 2px);
-    bottom: 6px;
-    padding: 1px 6px;
-    border-radius: 3px;
-    background: #f5f1e6;
-    color: #6e6a60;
-    font-family: var(--ui);
-    font-size: 11px;
-    letter-spacing: .04em;
-    white-space: nowrap;
-    opacity: 0;
-    transition: opacity .35s ease;
-    pointer-events: none
+/* when he is standing still his thought bubble says how to play (Walker.tsx); no keyboard on touch screens */
+.walker-bubble--hint span {
+    font-size: 13px;
+    letter-spacing: .3px
 }
 
-@media(hover:hover) {
-    .canvas.is-ready .walker:not(.is-control) .walker-face {
-        pointer-events: auto
-    }
-
-    .walker:not(.is-control):hover .walker-hint {
-        opacity: .75
+@media(hover:none) {
+    .walker-bubble--hint {
+        display: none
     }
 }
 
@@ -619,8 +603,8 @@ html.lenis {
     letter-spacing: .6px
 }
 
-/* the "scroll" hint has done its job once the visitor scrolls */
-.canvas[data-scrubbing] .walker-bubble {
+/* the "scroll" hint has done its job once the visitor scrolls (the "use wasd" hint is for when he stands still afterwards, so it stays) */
+.canvas[data-scrubbing] .walker-bubble:not(.walker-bubble--hint) {
     animation: none;
     opacity: 0;
     transition: opacity .4s ease

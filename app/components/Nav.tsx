@@ -102,7 +102,7 @@ export default function Nav({view,go}:{view:View,go:(v:View)=>void}){
 
  return <header ref={root} className={`header${open?' menu-open':''}`}>
   <InkFilter/>
-  <button className="signature" onClick={()=>pick('home')}><img className="signature-face" src={asset('/assets/avatar-face.png')} alt="" width={44} height={44}/>{owner.name.toLowerCase()}</button>
+  <button className="signature" onClick={()=>pick('home')}><img className="signature-face" src={asset('/assets/avatar-face.webp')} alt="" width={44} height={44}/>{owner.name.toLowerCase()}</button>
   <button type="button" className="nav-toggle" aria-expanded={open} aria-controls="nav-pills" onClick={()=>setOpen(o=>!o)}>
    <Asterisk className="asterisk toggle-star"/>
    <span className="toggle-words" aria-hidden="true"><span>Menu</span><span>Close</span></span>

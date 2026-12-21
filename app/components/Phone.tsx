@@ -12,7 +12,7 @@ export default function Phone({label,children}:{label:string,children:ReactNode}
  const [time,setTime]=useState(clock);
  useEffect(()=>{const t=setInterval(()=>setTime(clock()),15000);return ()=>clearInterval(t)},[]);
  return <div className="phone">
-  <img className="phone-shell" src={asset("/assets/contact-phone-ref.png")} alt="" draggable={false}/>
+  <img className="phone-shell" src={asset("/assets/contact-phone-ref.webp")} alt="" draggable={false}/>
   <div className="phone-screen" role="group" aria-label={label}>
    <div className="ios-status" aria-hidden="true">
     <b>{time}</b>

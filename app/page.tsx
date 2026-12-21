@@ -48,7 +48,7 @@ export default function Page() {
     {/* home only: the document scrolls over this (Lenis); the canvas stays fixed and reads the position */}
     {view === 'home' && <div className="home-spacer" style={{ height: `calc(100vh + ${LOOP_PX}px)` }} aria-hidden="true" />}
     <main ref={canvas} className={`canvas view-${view}${transitioning ? ' leaving' : ''}${ready ? ' is-ready' : ''}`}>
-      <div className="paper-noise" style={{ backgroundImage: `url(${asset("/assets/noise.png")})` }} />
+      <div className="paper-noise" style={{ backgroundImage: `url(${asset("/assets/noise.webp")})` }} />
       <Nav view={view} go={go} />
       <div className="objects" aria-hidden="true">{deskItems.map((item, i) => <DeskObject key={item.id} order={i} {...item} />)}</div>
       <section className="stage">

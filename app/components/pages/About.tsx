@@ -15,7 +15,7 @@ export default function AboutScreen({onBack}:{onBack:()=>void}){
  },[]);
  return <>
    <div className="notes-bar">
-    <button className="ios-round" onClick={onBack} aria-label="Back">‹</button>
+    <button className="ios-round" onClick={onBack} aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <span className="notes-actions" aria-hidden="true">
      <svg viewBox="0 0 20 20"><path d="M7 5 3 9l4 4M3.5 9H12a5 5 0 0 1 0 10h-2"/></svg>
      <svg viewBox="0 0 20 20"><path d="M10 2v11M6 6l4-4 4 4M4 10v8h12v-8"/></svg>

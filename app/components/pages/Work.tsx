@@ -1,5 +1,5 @@
 "use client";
-import {Fragment,useEffect,useMemo,useRef,useState} from 'react';
+import {Fragment,useEffect,useMemo,useRef} from 'react';
 import gsap from 'gsap';
 import {Observer} from 'gsap/Observer';
 import {projects,type Project} from '../../data/content';
@@ -13,8 +13,8 @@ const W=1000,H=628,R=58;
 const META_PATH=`M4 -20H${W-R}A${R+20} ${R+20} 0 0 1 ${W+20} ${R}V${H-10}`;
 const STEP_MS=950; // one wheel gesture = one project
 
-export default function Work(){
- const [index,setIndex]=useState(0);
+// index/setIndex live in the page so Back from a project's own page returns to the same slide
+export default function Work({index,setIndex,onOpen}:{index:number,setIndex:React.Dispatch<React.SetStateAction<number>>,onOpen:()=>void}){
  const frame=useRef<HTMLDivElement>(null),track=useRef<HTMLDivElement>(null),first=useRef(true);
  const border=useMemo(()=>sketchRoundRect(W,H,R,{seed:11,amp:2.6}),[]);
  const p=projects[index];
@@ -43,9 +43,9 @@ export default function Work(){
  },[index]);
 
  return <div className="work scene-in">
-  <MetaLine p={p} key={'m'+index} className="work-meta-m"/>
+  <MetaLine p={p} key={'m'+index} className="work-meta-m" onOpen={onOpen}/>
   <div className="work-frame" ref={frame}>
-   <div className={`work-window${p.url?' is-link':''}`} onClick={()=>p.url&&open(p.url,'_blank','noopener')}>
+   <div className="work-window is-link" role="button" tabIndex={0} aria-label={`Open ${p.title} case study`} onClick={onOpen} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();onOpen()}}}>
     <div className="work-track" ref={track}>
      {projects.map((q,i)=><div className="work-slide" key={q.title} aria-hidden={i!==index}>
       {q.video
@@ -82,14 +82,15 @@ function MetaSpans({p}:{p:Project}){
   p.live&&<>Live: <a href={p.url??`https://${p.live}`} target="_blank" rel="noreferrer"><tspan className="wm-strong">{p.live}</tspan></a></>,
   <>{p.tag}</>,
   <>Stack: {p.stack}</>,
-  p.url&&<a href={p.url} target="_blank" rel="noreferrer" className="wm-open"><tspan>Click to open project</tspan></a>
+  <tspan className="wm-open">Click to read the case study</tspan>
  ].filter(Boolean);
  return <><tspan className="wm-title">{p.title}</tspan>{bits.map((b,i)=><Fragment key={i}>{star}{b}</Fragment>)}</>;
 }
 // … and as plain HTML for small screens, where text on a path would be too small to read
-function MetaLine({p,className}:{p:Project,className:string}){
+function MetaLine({p,className,onOpen}:{p:Project,className:string,onOpen:()=>void}){
  return <div className={className}>
   <strong>{p.title}</strong><span>{p.desc}</span>
-  <small>{[p.tag,`Stack: ${p.stack}`].join('  ✶  ')}{p.url&&<> ✶ <a href={p.url} target="_blank" rel="noreferrer">Open project</a></>}</small>
+  <small>{[p.tag,`Stack: ${p.stack}`].join('  ✶  ')}</small>
+  <button type="button" className="work-more" onClick={onOpen}>Read the case study →</button>
  </div>;
 }

@@ -23,9 +23,11 @@ export default function Phone({label,children}:{label:string,children:ReactNode}
     </span>
    </div>
    {children}
+   {/* cracked glass photo laid over the app with blend modes: soft-light roughens the app, screen makes the cracks glint on dark parts */}
+   <img className="phone-crack phone-crack--soft" src={asset("/assets/phone-cracks.png")} alt="" draggable={false}/>
+   <img className="phone-crack phone-crack--screen" src={asset("/assets/phone-cracks.png")} alt="" draggable={false}/>
   </div>
   {/* dark glass = screen off. Covers the app while the phone flies between the desk and the centre */}
   <div className="phone-glass" aria-hidden="true"/>
  </div>;
 }
-

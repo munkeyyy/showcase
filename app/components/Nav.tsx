@@ -7,7 +7,7 @@ import {owner} from '../data/content';
 import {asset} from '../lib/asset';
 import {Asterisk,BACK_ARROW,BackArrow,Eyes,Hammer,Heart,InkFilter} from './NavIcons';
 
-export type View='home'|'work'|'process'|'about'|'contact';
+export type View='home'|'work'|'case'|'process'|'about'|'contact'; // 'case' = one project's own page (opened from Work)
 
 /*
  Pill nav with a little life in each icon (desktop pointer only):
@@ -96,7 +96,7 @@ export default function Nav({view,go}:{view:View,go:(v:View)=>void}){
  },{scope:root});
 
  const pill=(v:View,label:React.ReactNode,icon:React.ReactNode,cls='')=>
-  <button type="button" className={`navpill${view===v?' on':''}${cls}`} data-pill={v} aria-current={view===v?'page':undefined} onClick={()=>pick(v)}>
+  <button type="button" className={`navpill${(view==='case'?'work':view)===v?' on':''}${cls}`} data-pill={v} aria-current={(view==='case'?'work':view)===v?'page':undefined} onClick={()=>pick(v)}>
    <span className="pill-icon">{icon}</span>{label}
   </button>;
 
@@ -110,7 +110,7 @@ export default function Nav({view,go}:{view:View,go:(v:View)=>void}){
   </button>
   <div className="nav-scrim" onClick={()=>setOpen(false)} aria-hidden="true"/>
   <nav id="nav-pills" className="nav-pills" aria-label="Main">
-   {view!=='home'&&<BackPill onClick={()=>pick('home')}/>}
+   {view!=='home'&&<BackPill onClick={()=>pick(view==='case'?'work':'home')}/>}
    {pill('work',<span className="work-word" aria-label="Work">{'Work'.split('').map((l,i)=><span className="work-letter" aria-hidden="true" key={i}>{l}</span>)}</span>,<Hammer/>)}
    {pill('process','Process',<Asterisk/>)}
    {pill('about','About',<Eyes/>)}

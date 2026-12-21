@@ -369,6 +369,7 @@ html.lenis {
 
 /* Work + Process push the desk out to the edges; About + Contact keep it at rest */
 .view-work .obj,
+.view-case .obj,
 .view-process .obj {
     transform: var(--edge)
 }
@@ -986,10 +987,12 @@ html.lenis {
     user-select: none
 }
 
+/* inset from the photo's torn edges (its solid bezel starts ~3.8% in on the left, ends ~3.5% short on the right),
+   so a thin dark bezel always frames the screen instead of the screen hanging off the phone */
 .phone-screen {
     position: absolute;
-    left: 3%;
-    right: 3.2%;
+    left: 5.6%;
+    right: 5.8%;
     top: 16.9%;
     bottom: 15.8%;
     background: #f4f4f1;
@@ -998,15 +1001,37 @@ html.lenis {
     flex-direction: column;
     font-family: var(--ios);
     color: #111;
-    font-size: clamp(10px, 1.65svh, 14px)
+    font-size: clamp(10px, 1.65svh, 14px);
+    /* dark side strips: hide the pale cracked screen of the photo where its bezel is torn away */
+    box-shadow: -.65em 0 0 #1a1d16, .65em 0 0 #1a1d16
+}
+
+/* cracked glass texture over the app (Phone.tsx); blend modes keep the text readable */
+.phone-crack {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    pointer-events: none;
+    user-select: none
+}
+
+.phone-crack--soft {
+    mix-blend-mode: soft-light
+}
+
+.phone-crack--screen {
+    mix-blend-mode: screen;
+    opacity: .6
 }
 
 /* screen off: dark glass like the desk photo of the phone; fades out once the phone has landed */
 .phone-glass {
     position: absolute;
-    left: 3%;
+    left: 5.6%;
     top: 16.9%;
-    width: 93.8%;
+    width: 88.6%;
     height: 67.3%;
     pointer-events: none;
     background: linear-gradient(160deg, #252b21, #121510 55%, #1d2219)
@@ -1072,16 +1097,27 @@ html.lenis {
     padding: .5em 1em .3em
 }
 
+/* Back: just a left chevron (the 2.5em box is only the tap area) */
 .ios-round {
+    display: grid;
+    place-items: center;
     width: 2.5em;
     height: 2.5em;
-    border-radius: 50%;
-    border: 1.5px solid #222;
+    border: 0;
     background: transparent;
-    font-size: 1em;
-    line-height: 1;
+    color: #222;
     cursor: pointer;
-    padding: 0 0 .15em
+    padding: 0
+}
+
+.ios-round svg {
+    width: 1.5em;
+    height: 1.5em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round
 }
 
 .notes-actions {
@@ -1434,10 +1470,14 @@ html.lenis {
         transform: scale(.86)
     }
 
+    /* phones: three centred lines (intro / big word / ending) instead of a row that wraps wherever it runs out of room */
     .homecopy {
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
         font-size: 12px;
-        max-width: 80vw;
-        white-space: normal;
+        max-width: 90vw;
+        white-space: nowrap;
         text-align: center
     }
 
@@ -1474,11 +1514,11 @@ html.lenis {
 
     .homecopy {
         top: 44%;
-        font-size: 11px
+        font-size: 14px
     }
 
     .homecopy em {
-        font-size: 27px
+        font-size: 34px
     }
 
     /* text on a path is unreadable this small: show the meta as normal text above the frame */
@@ -1566,4 +1606,227 @@ html.lenis {
     font-size: .85em;
     text-align: center;
     color: #3a3a33
+}
+
+/* ---------- a project's own page (CaseStudy.tsx) ---------- */
+.case {
+    position: absolute;
+    left: 50%;
+    top: 54%;
+    transform: translate(-50%, -50%);
+    width: min(940px, 90vw);
+    height: min(80vh, 860px);
+    background: #f9f6ea;
+    border: 2.5px solid var(--ink);
+    border-radius: 26px;
+    box-shadow: 6px 8px 0 rgba(31, 32, 28, .12);
+    overflow: hidden
+}
+
+.case-body {
+    height: 100%;
+    overflow-y: auto;
+    padding: clamp(20px, 4vw, 44px);
+    scrollbar-width: thin;
+    scrollbar-color: var(--faint) transparent;
+    overscroll-behavior: contain;
+    outline: none
+}
+
+.case-back {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font: 600 13px var(--ui);
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .2s
+}
+
+.case-back:hover {
+    color: var(--ink)
+}
+
+.case-tag {
+    margin: 22px 0 4px;
+    font: 600 12px var(--ui);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent)
+}
+
+.case h1 {
+    margin: 0;
+    font: 400 clamp(36px, 6vw, 58px)/1.05 var(--hand);
+    color: var(--ink)
+}
+
+.case-desc {
+    margin: 10px 0 0;
+    max-width: 38em;
+    font: 17px/1.5 var(--sans);
+    color: #3a3a34
+}
+
+.case-shot {
+    margin: 26px 0 8px;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--paper)
+}
+
+.case-shot img,
+.case-gallery img {
+    display: block;
+    width: 100%;
+    height: auto
+}
+
+.case-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 8px clamp(24px, 5vw, 56px);
+    margin-top: 18px
+}
+
+.case h2 {
+    margin: 18px 0 12px;
+    font: 400 28px/1 var(--hand);
+    color: var(--ink)
+}
+
+.case-did {
+    margin: 0;
+    padding: 0;
+    list-style: none
+}
+
+.case-did li {
+    position: relative;
+    padding: 0 0 12px 22px;
+    font: 15.5px/1.6 var(--sans);
+    color: #2c2c27
+}
+
+.case-did li::before {
+    content: "\2736";
+    position: absolute;
+    left: 0;
+    top: 1px;
+    font-size: 12px;
+    color: var(--accent)
+}
+
+.case-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none
+}
+
+.case-chips li {
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: var(--pill);
+    font: 500 13px var(--ui);
+    color: #24231f
+}
+
+.case-live {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--paper);
+    font: 600 14px var(--ui);
+    text-decoration: none;
+    transition: background-color .2s
+}
+
+.case-live:hover {
+    background: var(--accent)
+}
+
+.case-gallery {
+    margin-top: 10px
+}
+
+.case-gallery img {
+    margin-bottom: 16px;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px
+}
+
+.case-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1.5px dashed var(--faint)
+}
+
+.case-pager button {
+    padding: 14px 16px;
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    background: transparent;
+    font: 400 22px/1.1 var(--hand);
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color .2s
+}
+
+.case-pager button:last-child {
+    text-align: right
+}
+
+.case-pager button:hover {
+    background: var(--pill)
+}
+
+.case-pager small {
+    display: block;
+    margin-bottom: 6px;
+    font: 600 11px var(--ui);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted)
+}
+
+/* phone-only link under the Work slide (the text on a path is hidden there) */
+.work-more {
+    margin-top: 10px;
+    padding: 9px 16px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: transparent;
+    font: 600 13px var(--ui);
+    color: var(--ink);
+    cursor: pointer
+}
+
+@media(max-width:700px) {
+    .case {
+        top: 56%;
+        height: 78svh;
+        border-radius: 20px
+    }
+
+    .case-cols {
+        grid-template-columns: 1fr
+    }
+
+    .case-desc {
+        font-size: 15px
+    }
+
+    .case-pager button {
+        font-size: 18px
+    }
 }

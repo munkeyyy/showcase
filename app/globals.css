@@ -1599,18 +1599,43 @@ html.lenis {
     top: 54%;
     transform: translate(-50%, -50%);
     width: min(940px, 90vw);
-    height: min(80vh, 860px);
-    background: #f9f6ea;
-    border: 2.5px solid var(--ink);
-    border-radius: 26px;
-    box-shadow: 6px 8px 0 rgba(31, 32, 28, .12);
-    overflow: hidden
+    height: min(80vh, 860px)
+}
+
+/* hand-drawn sheet behind the content (paths come from SketchFrame) */
+.case-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible
+}
+
+.case-frame-shadow {
+    fill: rgba(31, 32, 28, .12);
+    transform: translate(6px, 8px)
+}
+
+.case-frame-sheet {
+    fill: #f9f6ea;
+    stroke: var(--ink);
+    stroke-width: 2.5
+}
+
+.case-frame-retrace {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.2;
+    opacity: .55
 }
 
 .case-body {
-    height: 100%;
+    position: relative;
+    height: calc(100% - 14px);
+    margin: 7px;
+    border-radius: 20px;
     overflow-y: auto;
-    padding: clamp(20px, 4vw, 44px);
+    padding: clamp(14px, calc(4vw - 7px), 37px);
     scrollbar-width: thin;
     scrollbar-color: var(--faint) transparent;
     overscroll-behavior: contain;
@@ -1653,11 +1678,14 @@ html.lenis {
 }
 
 .case-shot {
-    margin: 26px 0 8px;
-    border: 2.5px solid var(--ink);
-    border-radius: 16px;
-    overflow: hidden;
-    background: var(--paper)
+    position: relative;
+    margin: 26px 0 8px
+}
+
+.case-shot-line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.5
 }
 
 .case-shot img,
@@ -1693,13 +1721,17 @@ html.lenis {
     color: #2c2c27
 }
 
+/* hand-drawn asterisk: three uneven pen strokes, used as a mask so it takes the background colour */
 .case-did li::before {
-    content: "\2736";
+    content: "";
     position: absolute;
     left: 0;
-    top: 1px;
-    font-size: 12px;
-    color: var(--accent)
+    top: 6px;
+    width: 13px;
+    height: 13px;
+    background: var(--accent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round'%3E%3Cpath d='M10.6 1.8C9.8 7 10.1 12.5 9.2 18.3M2.6 5.4C7.4 8.1 12 11.6 17.3 14.1M17.1 4.9C12.5 8.4 8 11.2 3 15.2'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round'%3E%3Cpath d='M10.6 1.8C9.8 7 10.1 12.5 9.2 18.3M2.6 5.4C7.4 8.1 12 11.6 17.3 14.1M17.1 4.9C12.5 8.4 8 11.2 3 15.2'/%3E%3C/svg%3E") center / contain no-repeat
 }
 
 .case-chips {
@@ -1798,8 +1830,11 @@ html.lenis {
 @media(max-width:700px) {
     .case {
         top: 56%;
-        height: 78svh;
-        border-radius: 20px
+        height: 78svh
+    }
+
+    .case-body {
+        border-radius: 14px
     }
 
     .case-cols {

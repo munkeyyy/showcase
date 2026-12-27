@@ -62,14 +62,14 @@ export default function Work({index,setIndex,onOpen}:{index:number,setIndex:Reac
     </text>
    </svg>
   </div>
-  <div className="work-dots" role="tablist" aria-label="Projects">
+  {projects.length>1&&<div className="work-dots" role="tablist" aria-label="Projects">
    {projects.map((q,i)=><button key={q.title} role="tab" aria-selected={i===index} aria-label={q.title} onClick={()=>setIndex(i)}>
     <svg viewBox="0 0 20 20" aria-hidden="true">
      <path d={sketchCircle(10,10,7.2,i*7+2)}/>
      {i===index&&<path className="x" d="M4.5 5.5L15.2 14.6M15 5.2L5.4 15.3"/>}
     </svg>
    </button>)}
-  </div>
+  </div>}
   <p className="sr-only" aria-live="polite">{p.title}: {p.desc}</p>
  </div>;
 }

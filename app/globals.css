@@ -9,7 +9,6 @@
     --hand: var(--font-hand), "Segoe Print", "Bradley Hand", cursive;
     --sans: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
     --ui: var(--font-ui), var(--sans);
-    --ios: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif
 }
 
 * {
@@ -959,66 +958,99 @@ html.lenis {
 .phone {
     position: relative;
     will-change: transform;
-    height: min(80svh, 760px);
-    aspect-ratio: 289/541;
-    filter: drop-shadow(0 26px 30px rgba(45, 38, 26, .28)) drop-shadow(0 4px 6px rgba(45, 38, 26, .18))
+    height: min(90svh, 880px);
+    aspect-ratio: 830/1442
+}
+
+/* a plain box shadow shaped like the cut-out. A drop-shadow filter was redrawn whenever a key lit up,
+   which made typing stutter */
+.phone::before {
+    content: "";
+    position: absolute;
+    inset: 1.5% 3%;
+    border-radius: 22% / 13%;
+    box-shadow: 0 26px 34px 6px rgba(45, 38, 26, .28), 0 4px 8px 6px rgba(45, 38, 26, .14)
 }
 
 .phone-shell {
+    position: relative;
     display: block;
     width: 100%;
     height: 100%;
     user-select: none
 }
 
-/* inset from the photo's torn edges (its solid bezel starts ~3.8% in on the left, ends ~3.5% short on the right),
-   so a thin dark bezel always frames the screen instead of the screen hanging off the phone */
+/* the photo's display: measured on phone-frame.webp (830 × 1442) */
 .phone-screen {
     position: absolute;
-    left: 5.6%;
-    right: 5.8%;
-    top: 16.9%;
-    bottom: 15.8%;
+    left: 12.3%;
+    right: 11%;
+    top: 17.1%;
+    bottom: 50%;
+    border-radius: 3px;
     background: #f4f4f1;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    font-family: var(--ios);
+    --bb: Tahoma, "Segoe UI", Verdana, sans-serif;
+    font-family: var(--bb);
     color: #111;
-    font-size: clamp(10px, 1.65svh, 14px);
-    /* dark side strips: hide the pale cracked screen of the photo where its bezel is torn away */
-    box-shadow: -.65em 0 0 #1a1d16, .65em 0 0 #1a1d16
+    font-size: clamp(10px, 1.45svh, 13px)
 }
 
-/* cracked glass texture over the app (Phone.tsx); blend modes keep the text readable */
-.phone-crack {
+/* the photo's keys (PhoneKeys.tsx): invisible until pressed, then outlined */
+.phone-key {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 5;
+    border: 2px solid transparent;
+    padding: 0;
+    border-radius: 18% / 22%;
+    background: transparent;
     pointer-events: none;
-    user-select: none
+    transition: border-color .18s
 }
 
-.phone-crack--soft {
-    mix-blend-mode: soft-light
+.phone-key--back,
+.phone-key--call {
+    pointer-events: auto;
+    cursor: pointer
 }
 
-.phone-crack--screen {
-    mix-blend-mode: screen;
-    opacity: .6
+.phone-key.is-down,
+.phone-key.is-rolling,
+.phone-key--back:hover,
+.phone-key--back:focus-visible,
+.phone-key--back:active,
+.phone-key--call:hover,
+.phone-key--call:focus-visible,
+.phone-key--call:active,
+.phone:has(.bb-softkeys button[type=submit]:enabled:hover) .phone-key--call,
+.phone.is-leaving .phone-key--back,
+.phone:has(.bb-softkeys button[type=button]:hover) .phone-key--back {
+    border-color: #5db3f5;
+    outline: none;
+    transition-duration: 0s
+}
+
+.phone-key.is-down,
+.phone-key--back:active,
+.phone-key--call:active {
+    transform: translateY(2px)
+}
+
+/* the trackpad's outline follows the black centre, inside the silver ring */
+.phone-key.is-rolling {
+    border-radius: 24%
 }
 
 /* screen off: dark glass like the desk photo of the phone; fades out once the phone has landed */
 .phone-glass {
     position: absolute;
-    left: 5.6%;
-    top: 16.9%;
-    width: 88.6%;
-    height: 67.3%;
+    left: 12.3%;
+    right: 11%;
+    top: 17.1%;
+    bottom: 50%;
     pointer-events: none;
-    background: linear-gradient(160deg, #252b21, #121510 55%, #1d2219)
+    background: #0b0b0c
 }
 
 /* About <-> Contact: same phone, the app on the screen crossfades */
@@ -1035,106 +1067,117 @@ html.lenis {
     transition: opacity .25s ease
 }
 
-.ios-status {
+/* BlackBerry OS look: glossy dark bars, square edges, blue highlight on whatever is selected */
+.bb-status {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: .5em 1.4em .3em;
-    font-size: .82em
+    padding: .25em .6em;
+    font-size: .85em;
+    color: #fff;
+    background: #000
 }
 
-.ios-icons {
+.bb-icons {
     display: flex;
-    gap: .45em;
-    align-items: center
+    gap: .5em;
+    align-items: center;
+    font-weight: 700
 }
 
-.ios-icons svg {
+.bb-icons svg {
     height: .85em;
-    fill: #111
+    fill: #fff
 }
 
-.ios-battery {
+.bb-battery {
     position: relative;
-    border: 1px solid #555;
-    border-radius: 3px;
-    padding: 0 .35em;
-    font-size: .75em;
-    line-height: 1.25;
-    font-weight: 700;
-    overflow: hidden
+    width: 1.8em;
+    height: .9em;
+    border: 1px solid #fff
 }
 
-.ios-battery i {
+.bb-battery::after {
+    content: "";
     position: absolute;
-    inset: 0 auto 0 0;
-    width: 15%;
-    background: #e9b130;
-    z-index: -1
+    left: 100%;
+    top: 25%;
+    width: 2px;
+    height: 50%;
+    background: #fff
 }
 
-/* notes (about) */
-.notes-bar {
+.bb-battery i {
+    position: absolute;
+    inset: 1px 35% 1px 1px;
+    background: #7ed321
+}
+
+.bb-title {
+    display: flex;
+    align-items: center;
+    gap: .5em;
+    padding: .3em .6em;
+    color: #fff;
+    background: linear-gradient(#5b6068, #2b2e33 48%, #17191c 52%, #24272b);
+    border-bottom: 1px solid #000
+}
+
+.bb-title h2 {
+    margin: 0;
+    font: 700 1em var(--bb)
+}
+
+.bb-title svg {
+    width: 1.25em;
+    height: 1.25em;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.5;
+    stroke-linejoin: round
+}
+
+.bb-softkeys {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    padding: .5em 1em .3em
+    padding: .25em;
+    background: linear-gradient(#3a3e44, #101113);
+    border-top: 1px solid #000
 }
 
-/* Back: just a left chevron (the 2.5em box is only the tap area) */
-.ios-round {
-    display: grid;
-    place-items: center;
-    width: 2.5em;
-    height: 2.5em;
-    border: 0;
-    background: transparent;
-    color: #222;
-    cursor: pointer;
-    padding: 0
+.bb-softkeys button {
+    min-width: 6.5em;
+    padding: .2em .8em;
+    border: 1px solid #000;
+    border-radius: 4px;
+    background: linear-gradient(#f4f5f7, #b9bdc4);
+    font: 700 .95em var(--bb);
+    color: #111;
+    cursor: pointer
 }
 
-.ios-round svg {
-    width: 1.5em;
-    height: 1.5em;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.4;
-    stroke-linecap: round;
-    stroke-linejoin: round
+.bb-softkeys button:only-child {
+    margin-left: auto
 }
 
-.notes-actions {
-    display: flex;
-    gap: 1.2em
+.bb-softkeys button:disabled {
+    color: #84878c;
+    cursor: default
 }
 
-.notes-actions svg,
-.notes-tools svg {
-    width: 1.35em;
-    height: 1.35em;
-    fill: none;
-    stroke: #222;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round
+.bb-softkeys button:not(:disabled):hover,
+.bb-softkeys button:focus-visible {
+    background: linear-gradient(#5db3f5, #0a62c9);
+    color: #fff;
+    outline: none
 }
 
-.notes-actions svg:last-child,
-.notes-tools svg circle {
-    fill: #222;
-    stroke: none
-}
-
-.notes-tools svg:nth-child(3) circle {
-    fill: none;
-    stroke: #222
-}
-
+/* memo (about) */
 .notes-body {
     flex: 1;
     overflow-y: auto;
-    padding: .3em 1.5em 1.5em;
+    padding: .4em .7em 1em;
+    background: #fff;
     scrollbar-width: none;
     overscroll-behavior: contain;
     outline: none
@@ -1145,19 +1188,15 @@ html.lenis {
 }
 
 .notes-body p {
-    margin: 0 0 1em;
-    line-height: 1.35
+    margin: 0 0 .7em;
+    line-height: 1.3
 }
 
 .notes-date {
-    text-align: center;
-    color: #999;
-    font-size: .78em
-}
-
-.notes-field {
-    font-weight: 700;
-    font-size: 1.08em
+    padding-bottom: .3em;
+    border-bottom: 1px solid #c4c7cc;
+    color: #666;
+    font-size: .85em
 }
 
 .notes-field b {
@@ -1166,10 +1205,11 @@ html.lenis {
 
 .notes-photo {
     display: block;
-    width: 100%;
-    aspect-ratio: 1;
+    width: 62%;
+    aspect-ratio: 4/3;
     object-fit: cover;
-    margin: 0 0 1em
+    margin: 0 0 .7em;
+    border: 1px solid #555
 }
 
 .notes-photo--empty {
@@ -1183,79 +1223,43 @@ html.lenis {
 .notes-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: .4em
+    gap: .3em
 }
 
 .notes-tags span {
-    border: 1px solid #bbb;
-    border-radius: 1em;
-    padding: .15em .7em;
+    border: 1px solid #8a8f97;
+    border-radius: 3px;
+    padding: 0 .5em;
+    background: #eef0f3;
     font-size: .9em
 }
 
-.notes-tools {
-    display: flex;
-    gap: 1.1em;
-    align-items: center;
-    padding: .6em 1.3em .9em
-}
-
-.notes-tools span {
-    flex: 1
-}
-
-/* mail (contact) */
+/* compose email (contact) */
 .mail {
     position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;
-    min-height: 0
-}
-
-.mail-bar {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    padding: .25em .9em .5em;
-    border-bottom: 1px solid #d5d5d0
-}
-
-.mail-bar button {
-    border: 0;
-    background: none;
-    padding: 0;
-    color: #1f6fd1;
-    cursor: pointer;
-    justify-self: start
-}
-
-.mail-bar button[type=submit] {
-    justify-self: end;
-    font-weight: 600
-}
-
-.mail-bar button:disabled {
-    color: #a9a9a6;
-    cursor: default
+    min-height: 0;
+    background: #fff
 }
 
 .mail-row {
     display: flex;
     align-items: center;
-    gap: .5em;
+    gap: .4em;
     width: 100%;
-    min-height: 2.35em;
-    padding: 0 .9em;
+    min-height: 2em;
+    padding: 0 .6em;
     border: 0;
-    border-bottom: 1px solid #d5d5d0;
+    border-bottom: 1px solid #c4c7cc;
     background: none;
     text-align: left;
     cursor: text
 }
 
 .mail-row>span {
-    color: #7d7d7a;
+    font-weight: 700;
     flex: 0 0 auto
 }
 
@@ -1266,7 +1270,7 @@ html.lenis {
     border: 0;
     background: none;
     font: inherit;
-    color: #111;
+    color: inherit;
     outline: none;
     padding: 0;
     text-decoration: none
@@ -1275,7 +1279,7 @@ html.lenis {
 .mail-row input::placeholder,
 .mail textarea::placeholder,
 .mail-row .ph {
-    color: #a6a6a2
+    color: #8b8e93
 }
 
 .mail-pick {
@@ -1289,18 +1293,34 @@ html.lenis {
 
 .mail-pick i {
     font-style: normal;
-    color: #a6a6a2;
     font-size: 1.3em
+}
+
+/* the selected line turns blue, like moving the trackpad over it */
+label.mail-row:focus-within,
+.mail-row:not(div):hover,
+.mail-pick:focus-visible {
+    background: linear-gradient(#3f9fee, #0a62c9);
+    color: #fff;
+    outline: none
+}
+
+label.mail-row:focus-within input::placeholder,
+label.mail-row:hover input::placeholder,
+.mail-pick:hover .ph,
+.mail-pick:focus-visible .ph {
+    color: #d6e9fb
 }
 
 .mail textarea {
     flex: 1;
+    min-height: 0;
     border: 0;
     resize: none;
     background: none;
     font: inherit;
-    line-height: 1.4;
-    padding: .8em .9em;
+    line-height: 1.35;
+    padding: .5em .6em;
     outline: none;
     color: #111
 }
@@ -1308,28 +1328,38 @@ html.lenis {
 .mail-sheet {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, .28);
-    display: flex;
-    align-items: flex-end;
-    padding: .6em;
-    animation: inkIn .2s ease both
+    background: rgba(0, 0, 0, .35);
+    display: grid;
+    place-items: center;
+    padding: .6em
 }
 
 .mail-sheet>div {
-    width: 100%;
+    width: 80%;
+    max-height: 100%;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 1px;
-    border-radius: .9em;
-    overflow: hidden
+    border: 2px solid #8a8f97;
+    border-radius: 6px;
+    background: rgba(18, 19, 22, .95)
 }
 
 .mail-sheet button {
+    flex: 0 0 auto;
     border: 0;
-    background: rgba(249, 249, 247, .97);
-    padding: .8em;
-    color: #1f6fd1;
+    background: none;
+    padding: .3em .8em;
+    font: inherit;
+    text-align: left;
+    color: #fff;
     cursor: pointer
+}
+
+.mail-sheet button:hover,
+.mail-sheet button:focus-visible {
+    background: linear-gradient(#3f9fee, #0a62c9);
+    outline: none
 }
 
 .mail-sheet [aria-selected=true] {
@@ -1337,9 +1367,7 @@ html.lenis {
 }
 
 .mail-sheet .cancel {
-    margin-top: .5em;
-    border-radius: .9em;
-    font-weight: 600
+    border-top: 1px solid #555
 }
 
 .contact-foot {
@@ -1572,7 +1600,7 @@ html.lenis {
     }
 
     .phone {
-        height: min(72svh, 135vw)
+        height: min(84svh, 178vw)
     }
 
     .walker {

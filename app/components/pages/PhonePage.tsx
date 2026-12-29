@@ -3,13 +3,14 @@ import {useRef,type MutableRefObject} from 'react';
 import gsap from 'gsap';
 import {useGSAP} from '@gsap/react';
 import Phone from '../Phone';
+import {keyClick} from '../../lib/keyClick';
 import AboutScreen from './About';
 import ContactScreen from './Contact';
 import {owner} from '../../data/content';
 
 export type PhoneView='about'|'contact';
-// the desk photo of the phone shows it lying upside down, i.e. the big (upright) phone turned ~185°
-const DESK_TURN=185;
+// the desk phone and the big one are the same upright photo; the full turn makes it spin while it flies
+const DESK_TURN=360;
 
 /*
  Where the desk phone (.obj-phoneObj) is right now, expressed as a transform of the big phone:
@@ -24,8 +25,7 @@ function deskPose(phone:HTMLElement){
  return {
   x:d.left+d.width/2-(p.left+p.width/2),
   y:d.top+d.height/2-(p.top+p.height/2),
-  // crop and big phone have slightly different proportions: meet halfway between width and height fit
-  scale:k*(desk.offsetWidth/phone.offsetWidth+desk.offsetHeight/phone.offsetHeight)/2,
+  scale:k*desk.offsetHeight/phone.offsetHeight,
   rotation:DESK_TURN+Math.atan2(m.b,m.a)*180/Math.PI
  };
 }
@@ -51,6 +51,8 @@ export default function PhonePage({view,onBack,exitRef}:{view:PhoneView,onBack:(
    gsap.from(phone,{opacity:0,scale:.97,duration:.35,ease:'power1.out'});
   }
   exitRef.current=()=>{
+   // however the visitor leaves (Back, Cancel, Esc, the menu), the phone's back key goes down with a click
+   phone.classList.add('is-leaving');keyClick();
    const to=reduce?null:deskPose(phone),tl=gsap.timeline();
    tl.to(glass,{opacity:1,duration:.14,ease:'none'});
    if(to)tl.to(phone,{...to,duration:.46,ease:'power2.in'});
@@ -62,7 +64,7 @@ export default function PhonePage({view,onBack,exitRef}:{view:PhoneView,onBack:(
 
  return <div ref={root} className="phone-stage">
   <div className="phone-page">
-   <Phone label={view==='about'?'About Rohit':'Write to Rohit'}>
+   <Phone label={view==='about'?'About Rohit':'Write to Rohit'} onBack={onBack} canSend={view==='contact'}>
     <div className="phone-app" key={view}>
      {view==='about'?<AboutScreen onBack={onBack}/>:<ContactScreen onBack={onBack}/>}
     </div>

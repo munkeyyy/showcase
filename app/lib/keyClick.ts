@@ -1,4 +1,7 @@
-/* A thocky, clicky-clacky key press made on the fly (no audio file). Three parts:
+import {asset} from './asset';
+
+/* The key press sound is public/assets/audio/click.mpeg (decoded once, then each press plays its own copy so fast typing overlaps).
+   Until that has loaded, or if it can't, a click is made on the fly instead. Three parts:
    the click (a bright snap), the thock (a low, woody knock as the key bottoms out) and the clack (the key springing back).
    Browsers only allow sound after a key press or click, which is the only time this is called. */
 let ctx:AudioContext|null=null,noise:AudioBuffer|null=null;
@@ -26,14 +29,36 @@ function knock(c:AudioContext,at:number,freq:number,level:number){
  osc.start(at);osc.stop(at+.07);
 }
 
-// switched off for now: set to true to bring the key sound back
-const SOUND=false;
+// key sound on/off
+const SOUND=true;
+
+// load the click file ahead of the first key press (called when the phone opens)
+let sample:AudioBuffer|null=null,loading=false;
+export function warmKeyClick(){
+ if(!SOUND||sample||loading||typeof AudioContext==='undefined')return;
+ loading=true;
+ (async()=>{
+  try{
+   ctx??=new AudioContext();
+   sample=await ctx.decodeAudioData(await (await fetch(asset('/assets/audio/click.mpeg'))).arrayBuffer());
+  }catch{loading=false} // file missing / no audio: the synthesised click below is used
+ })();
+}
 
 export function keyClick(){
  if(!SOUND)return;
  try{
   ctx??=new AudioContext();
   if(ctx.state==='suspended')void ctx.resume();
+  if(sample){
+   const src=ctx.createBufferSource(),gain=ctx.createGain();
+   src.buffer=sample;
+   src.playbackRate.value=vary(1,.06); // no two presses sound quite the same
+   gain.gain.value=.7;
+   src.connect(gain).connect(ctx.destination);
+   src.start();
+   return;
+  }
   if(!noise){
    noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.03),ctx.sampleRate);
    const d=noise.getChannelData(0);

@@ -10,8 +10,16 @@ export default function AboutScreen({onBack}:{onBack:()=>void}){
  // smooth, eased scrolling for the note (Lenis on the screen element, not the page)
  const body=useRef<HTMLDivElement>(null),content=useRef<HTMLDivElement>(null);
  useEffect(()=>{
-  const {destroy}=createLenis({wrapper:body.current!,content:content.current!,lerp:.09,syncTouch:true,touchMultiplier:1.4});
-  return destroy;
+  const {lenis,destroy}=createLenis({wrapper:body.current!,content:content.current!,lerp:.09,syncTouch:true,touchMultiplier:1.4});
+  // the wheel scrolls the note from anywhere over the phone (bezel, status bar, toolbar), not only over the note itself
+  const phone=body.current!.closest<HTMLElement>('.phone');
+  const forward=(e:WheelEvent)=>{
+   if(body.current!.contains(e.target as Node)||e.ctrlKey)return; // Lenis already handles wheels over the note; ctrl+wheel is browser zoom
+   e.preventDefault();
+   lenis.scrollTo(lenis.scroll+e.deltaY,{lerp:.09});
+  };
+  phone?.addEventListener('wheel',forward,{passive:false});
+  return ()=>{phone?.removeEventListener('wheel',forward);destroy()};
  },[]);
  return <>
    <div className="bb-title"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2h12v16H4z"/><path d="M7 6h6M7 10h6M7 14h4"/></svg><h2>MemoPad: About me</h2></div>

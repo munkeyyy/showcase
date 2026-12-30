@@ -7,6 +7,14 @@ export const owner={
  socials:[{label:'LinkedIn',href:'#'},{label:'GitHub',href:'#'},{label:'Instagram',href:'#'}]
 };
 
+/* The home headline: `before` + one of `words` (swapped as the visitor scrolls) + `after`.
+   Keep exactly three words: the scroll animation (hooks/useDeskArrangements.ts) is built around three. */
+export const hero={
+ before:`Hi, I'm ${owner.name} and I`,
+ words:['craft','build','ship'] as [string,string,string],
+ after:'slick websites :)'
+};
+
 /*
  Work slides. `media` is shown inside the hand-drawn frame: an image, or a muted looping video
  (set `video` — e.g. a screen recording of the site — and keep `img` as its poster).

@@ -11,10 +11,9 @@ import Process from './components/pages/Process';
 import PhonePage, { type PhoneView } from './components/pages/PhonePage';
 import { asset } from './lib/asset';
 import { deskItems } from './data/desk';
-import { owner, projects, slugOf } from './data/content';
+import { hero, projects, slugOf } from './data/content';
 import { LOOP_PX, useDeskArrangements } from './hooks/useDeskArrangements';
 
-const words = ['create', 'design', 'build'];
 const isPhone = (v: View): v is PhoneView => v === 'about' || v === 'contact';
 
 export default function Page() {
@@ -65,4 +64,4 @@ export default function Page() {
   </>
 }
 
-function Home() { return <div className="homecopy"><span>Hey my name is {owner.name} and I </span><em className="ink">{words.map((w, i) => <span key={w} aria-hidden={i > 0 || undefined}>{w}</span>)}</em><span> cool websites :)</span></div> }
+function Home() { return <div className="homecopy"><span>{hero.before} </span><em className="ink">{hero.words.map((w, i) => <span key={w} aria-hidden={i > 0 || undefined}>{w}</span>)}</em><span> {hero.after}</span></div> }

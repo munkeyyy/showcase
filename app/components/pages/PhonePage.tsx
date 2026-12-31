@@ -35,7 +35,7 @@ function deskPose(phone:HTMLElement){
  Switching between the two only swaps the app on the screen. `exitRef` lets the page play the
  return flight before it unmounts us; it reports how long that takes (ms).
 */
-export default function PhonePage({view,onBack,exitRef}:{view:PhoneView,onBack:()=>void,exitRef:MutableRefObject<(()=>number)|null>}){
+export default function PhonePage({view,onBack,exitRef}:{view:PhoneView,onBack:()=>void,exitRef:MutableRefObject<((to?:string)=>number)|null>}){
  const root=useRef<HTMLDivElement>(null);
  useGSAP(()=>{
   const phone=root.current!.querySelector<HTMLElement>('.phone')!,glass=phone.querySelector('.phone-glass');

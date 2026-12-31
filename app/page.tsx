@@ -6,7 +6,6 @@ import Walker from './components/Walker';
 import ClickBursts from './components/ClickBursts';
 import Nav, { type View } from './components/Nav';
 import Work from './components/pages/Work';
-import CaseStudy from './components/pages/CaseStudy';
 import Process from './components/pages/Process';
 import PhonePage, { type PhoneView } from './components/pages/PhonePage';
 import { asset } from './lib/asset';
@@ -23,13 +22,14 @@ export default function Page() {
   const [ready, setReady] = useState(false); // preloader finishedx
   const [scrolled, setScrolled] = useState(false); // first home scroll: the walker heads back to his corners
   const canvas = useRef<HTMLElement>(null);
-  const phoneExit = useRef<(() => number) | null>(null);
+  const phoneExit = useRef<((to?: string) => number) | null>(null);
   useDeskArrangements(canvas, ready && view === 'home', () => setScrolled(true));
   const go = (v: View) => {
     if (v === view || transitioning) return;
     setTransitioning(true);
     // leaving the phone pages: the phone flies back onto the desk first (About↔Contact keeps it in place)
-    const out = isPhone(view) && !isPhone(v) ? phoneExit.current?.() ?? 310 : 310;
+    const flies = (isPhone(view) && !isPhone(v)) || ((view === 'work' || view === 'case') && v !== 'work' && v !== 'case');
+    const out = flies ? phoneExit.current?.(v) ?? 310 : 310;
     setTimeout(() => { setView(v); setTimeout(() => setTransitioning(false), 40) }, out);
   };
   useEffect(() => { const h = (e: KeyboardEvent) => { if (e.key === 'Escape') go(view === 'case' ? 'work' : 'home') }; addEventListener('keydown', h); return () => removeEventListener('keydown', h) }, [view, transitioning]);
@@ -52,13 +52,12 @@ export default function Page() {
       <div className="objects" aria-hidden="true">{deskItems.map((item, i) => <DeskObject key={item.id} order={i} {...item} />)}</div>
       <section className="stage">
         {view === 'home' && <Home />}
-        {view === 'work' && <Work index={workIndex} setIndex={setWorkIndex} onOpen={() => go('case')} />}
-        {view === 'case' && <CaseStudy index={workIndex} setIndex={setWorkIndex} onBack={() => go('work')} />}
+        {(view === 'work' || view === 'case') && <Work index={workIndex} setIndex={setWorkIndex} open={view === 'case'} onOpen={() => go('case')} onClose={() => go('work')} exitRef={phoneExit} />}
         {view === 'process' && <Process />}
         {isPhone(view) && <PhonePage view={view} onBack={home} exitRef={phoneExit} />}
       </section>
       <Preloader onDone={() => setReady(true)} />
-      <Walker say={!ready ? 'loading' : view === 'home' && !scrolled ? 'scroll' : ''} rest={scrolled} arrows={view !== 'work'} />
+      <Walker say={!ready ? 'loading' : view === 'home' && !scrolled ? 'scroll' : ''} rest={ready} arrows={view !== 'work'} />
       <ClickBursts />
     </main>
   </>

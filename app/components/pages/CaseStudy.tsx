@@ -1,17 +1,31 @@
 "use client";
 import {useEffect,useRef,useState} from 'react';
+import {createLenis} from '../../lib/lenis';
 import {projects} from '../../data/content';
 import {sketchRoundRect} from '../../lib/sketch';
 
 /* One project's own page: a paper sheet on the desk. Opened from a Work slide; Back / Esc return to Work.
    Everything shown comes from data/content.ts (`did` = what I did, `gallery` = extra screenshots). */
-export default function CaseStudy({index,setIndex,onBack}:{index:number,setIndex:(i:number)=>void,onBack:()=>void}){
- const p=projects[index],body=useRef<HTMLDivElement>(null),n=projects.length;
+export default function CaseStudy({index,setIndex,onBack,embedded}:{index:number,setIndex:(i:number)=>void,onBack:()=>void,embedded?:boolean}){
+ const p=projects[index],body=useRef<HTMLDivElement>(null),content=useRef<HTMLDivElement>(null),n=projects.length;
  const prev=projects[(index-1+n)%n],next=projects[(index+1)%n];
  useEffect(()=>{body.current?.scrollTo({top:0});body.current?.focus({preventScroll:true})},[index]);
- return <article className="case scene-in" key={index} aria-labelledby="case-title">
-  <SketchFrame/>
-  <div className="case-body" ref={body} tabIndex={-1}>
+ // on the laptop screen the sheet scrolls smoothly (Lenis, like the rest of the site), from anywhere over the laptop
+ useEffect(()=>{
+  if(!embedded)return;
+  const {lenis,destroy}=createLenis({wrapper:body.current!,content:content.current!,lerp:.09,syncTouch:true,touchMultiplier:1.4});
+  const laptop=body.current!.closest<HTMLElement>('.laptop');
+  const forward=(e:WheelEvent)=>{
+   if(body.current!.contains(e.target as Node)||e.ctrlKey)return;
+   e.preventDefault();
+   lenis.scrollTo(lenis.scroll+e.deltaY,{lerp:.09});
+  };
+  laptop?.addEventListener('wheel',forward,{passive:false});
+  return ()=>{laptop?.removeEventListener('wheel',forward);destroy()};
+ },[embedded]);
+ return <article className={embedded?'case case--in':'case scene-in'} key={index} aria-labelledby="case-title">
+  {!embedded&&<SketchFrame/>}
+  <div className="case-body" ref={body} tabIndex={-1}><div ref={content}>
    <button type="button" className="case-back" onClick={onBack}>← All work</button>
    <p className="case-tag">{p.tag}</p>
    <h1 id="case-title">{p.title}</h1>
@@ -27,7 +41,11 @@ export default function CaseStudy({index,setIndex,onBack}:{index:number,setIndex
     <aside>
      <h2>Stack</h2>
      <ul className="case-chips">{p.stack.split(', ').map(s=><li key={s}>{s}</li>)}</ul>
-     {p.live&&<a className="case-live" href={p.url??`https://${p.live}`} target="_blank" rel="noreferrer">Visit {p.live} ↗</a>}
+     {p.live&&<a className="case-live" href={p.url??`https://${p.live}`} target="_blank" rel="noreferrer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>
+      <span>{p.live}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+     </a>}
     </aside>
    </div>
 
@@ -40,7 +58,7 @@ export default function CaseStudy({index,setIndex,onBack}:{index:number,setIndex
     <button type="button" onClick={()=>setIndex((index-1+n)%n)}><small>← Previous</small>{prev.title}</button>
     <button type="button" onClick={()=>setIndex((index+1)%n)}><small>Next →</small>{next.title}</button>
    </nav>}
-  </div>
+  </div></div>
  </article>;
 }
 

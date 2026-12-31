@@ -373,6 +373,12 @@ html.lenis {
     transform: var(--edge)
 }
 
+/* the desk laptop stays put (hidden) while the big one is open, so the big one lands exactly on it when it flies back */
+.view-work .obj.obj-laptop,
+.view-case .obj.obj-laptop {
+    transform: none
+}
+
 /* home: wheel/touch drive GSAP (the page never scrolls). Once input starts GSAP owns transforms, so the CSS transition would only lag */
 .view-home,
 .view-work {
@@ -384,12 +390,15 @@ html.lenis {
 }
 
 /* the desk phone is "picked up" on About/Contact: the big phone flies from its spot (see PhonePage). No opacity fade, so the hand-off is seamless */
-.obj.obj-phoneObj {
+.obj.obj-phoneObj,
+.obj.obj-laptop {
     transition-property: transform, translate
 }
 
 .view-about .obj-phoneObj,
-.view-contact .obj-phoneObj {
+.view-contact .obj-phoneObj,
+.view-work .obj-laptop,
+.view-case .obj-laptop {
     opacity: 0
 }
 
@@ -719,25 +728,80 @@ html.lenis {
 .work {
     position: absolute;
     left: 50%;
-    top: 53%;
-    transform: translate(-50%, -50%);
-    width: min(54vw, 87vh, 1000px)
+    top: 54%;
+    transform: translate(-50%, -33%); /* centred on the screen, not the laptop: the keyboard may run off the bottom */
+    width: min(128vw, 182vh, 2000px)
 }
 
-.work-frame {
-    position: relative;
-    aspect-ratio: 1000/628
-}
-
-.work-window {
+/* title, blurb and the case-study button sit on the laptop screen, along its bottom edge */
+.work-info {
     position: absolute;
-    inset: 2px;
-    border-radius: 5.6%/8.9%;
-    overflow: hidden;
-    background: #fff
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    background: #f9f6ea;
+    border-top: 2px solid var(--ink);
+    font-size: 13px;
+    color: #3d3c37;
+    animation: inkIn .5s ease both
 }
 
-.work-window.is-link {
+.work-info-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px
+}
+
+.work-info strong {
+    font-family: var(--hand);
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 1.1;
+    color: var(--ink)
+}
+
+.work-info small {
+    font-size: 11.5px;
+    color: #77736a
+}
+
+.work-info a {
+    color: var(--accent)
+}
+
+.laptop {
+    position: relative;
+    aspect-ratio: 1536/1024;
+    will-change: transform
+}
+
+.laptop-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    user-select: none
+}
+
+/* the display of laptop.webp, measured from the photo */
+.laptop-screen {
+    position: absolute;
+    left: 18.1%;
+    right: 18.1%;
+    top: 7.03%;
+    bottom: 40.8%;
+    overflow: hidden;
+    background: #fbf7ee
+}
+
+.laptop-screen.is-link {
     cursor: pointer
 }
 
@@ -755,71 +819,15 @@ html.lenis {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center top;
     filter: saturate(.9) contrast(.98)
-}
-
-.work-ink {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none
-}
-
-.work-line {
-    fill: none;
-    stroke: #1d1d1a;
-    stroke-width: 4.2;
-    stroke-linecap: round;
-    stroke-linejoin: round
-}
-
-.work-meta {
-    font-family: var(--sans);
-    font-size: 18.5px;
-    fill: #3d3c37;
-    animation: inkIn .5s ease both;
-    pointer-events: auto
-}
-
-.work-meta .wm-title {
-    font-family: var(--hand);
-    font-size: 31px;
-    fill: var(--ink)
-}
-
-.work-meta .wm-star {
-    fill: #77736a;
-    font-size: 15px
-}
-
-.work-meta .wm-strong {
-    fill: var(--ink)
-}
-
-.work-meta a {
-    cursor: pointer
-}
-
-.work-meta .wm-open {
-    fill: #3d3c37;
-    transition: fill .2s
-}
-
-.work-meta .wm-open:hover,
-.work-meta a:hover tspan {
-    fill: var(--accent)
-}
-
-.work-meta-m {
-    display: none
 }
 
 .work-dots {
     display: flex;
+    justify-content: center;
     gap: 6px;
-    margin: 10px 0 0 6px
+    margin: 4px 0 0
 }
 
 .work-dots button {
@@ -1506,7 +1514,7 @@ label.mail-row:hover input::placeholder,
     }
 
     .work {
-        width: 82vw
+        width: 90vw
     }
 
     .process {
@@ -1541,39 +1549,29 @@ label.mail-row:hover input::placeholder,
         font-size: 34px
     }
 
-    /* text on a path is unreadable this small: show the meta as normal text above the frame */
+    /* the laptop is wider than the screen so the display stays readable; its torn edge is clipped */
     .work {
-        width: 90vw;
-        top: 52%
+        width: 150vw;
+        top: 50%
     }
 
-    .work-meta {
+    .work-info {
+        padding: 6px 10px;
+        font-size: 10px;
+        gap: 8px
+    }
+
+    .work-info small {
         display: none
     }
 
-    .work-meta-m {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        margin: 0 0 10px 4px;
-        font-size: 12px;
-        color: #3d3c37;
-        animation: inkIn .5s ease both
+    .work-info strong {
+        font-size: 17px
     }
 
-    .work-meta-m strong {
-        font-family: var(--hand);
-        font-weight: 400;
-        font-size: 24px;
-        color: var(--ink)
-    }
-
-    .work-meta-m small {
-        color: #77736a
-    }
-
-    .work-meta-m a {
-        color: var(--accent)
+    .work-info .work-more {
+        padding: 5px 9px;
+        font-size: 10px
     }
 
     .process {
@@ -1788,19 +1786,35 @@ label.mail-row:hover input::placeholder,
 }
 
 .case-live {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     margin-top: 18px;
-    padding: 11px 20px;
-    border-radius: 999px;
-    background: var(--ink);
-    color: var(--paper);
+    padding: 0;
+    background: none;
+    color: var(--ink);
     font: 600 14px var(--ui);
     text-decoration: none;
     transition: background-color .2s
 }
 
+.case-live span {
+    white-space: nowrap
+}
+
+.case-live svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round
+}
+
 .case-live:hover {
-    background: var(--accent)
+    color: var(--accent)
 }
 
 .case-gallery {
@@ -1851,9 +1865,10 @@ label.mail-row:hover input::placeholder,
     color: var(--muted)
 }
 
-/* phone-only link under the Work slide (the text on a path is hidden there) */
+/* "read the case study" link in the Work info block */
 .work-more {
-    margin-top: 10px;
+    flex: none;
+    margin-top: 0;
     padding: 9px 16px;
     border: 2px solid var(--ink);
     border-radius: 999px;
@@ -1863,7 +1878,29 @@ label.mail-row:hover input::placeholder,
     cursor: pointer
 }
 
+/* the case study when it lives on the laptop screen: the same sheet, scaled down like a real display */
+.case--in {
+    position: static;
+    transform: none;
+    width: 100%;
+    height: 100%;
+    background: #f9f6ea
+}
+
+.case--in .case-body {
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+    padding: 20px 26px;
+    zoom: .88
+}
+
 @media(max-width:700px) {
+    .case--in .case-body {
+        zoom: .74;
+        padding: 14px
+    }
+
     .case {
         top: 56%;
         height: 78svh

@@ -60,7 +60,7 @@ const typing=(t:EventTarget|null)=>t instanceof HTMLElement&&(t.isContentEditabl
 
 /*
  say:    bubble text ('' = none)
- rest:   stop pacing, walk back to the starting corner and stand there (first scroll on home)
+ rest:   stop pacing, walk back to the starting corner and stand there (as soon as loading is done)
  arrows: ←/→ also walk (off on pages that use those keys themselves)
 */
 export default function Walker({say,rest=false,arrows=true}:{say:string,rest?:boolean,arrows?:boolean}){
